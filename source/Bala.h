@@ -1,13 +1,13 @@
 #pragma once
 #include "raylib.h"
-#include "box2d.h"
+#include <box2d.h>
 
 class Bala {
 private:
     b2Body* body;
     float width;
     float height;
-    Texture2D texturaBala; // Nueva variable para la imagen
+    Texture2D texturaBala;
 
 public:
     Bala(b2World* world, b2Vec2 position, float angleInDegrees, Texture2D textura);

@@ -158,6 +158,7 @@ xcopy "$(SolutionDir)..\lib\vld\64-bit\Microsoft.DTfW.DHL.manifest" "$(OutDir)" 
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Bala.cpp" />
+    <ClCompile Include="ContactListener.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Mechanism.cpp" />
@@ -165,6 +166,7 @@ xcopy "$(SolutionDir)..\lib\vld\64-bit\Microsoft.DTfW.DHL.manifest" "$(OutDir)" 
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Bala.h" />
+    <ClInclude Include="ContactListener.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="Mechanism.h" />
     <ClInclude Include="PhysicsObject.h" />

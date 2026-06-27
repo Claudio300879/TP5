@@ -4,19 +4,18 @@
 
 Mechanism::Mechanism(b2World& world, b2Body* ground, int escena, Texture2D texLoco, Texture2D texPuente) {
     tipoEscena = escena;
-    texturaBloque = texLoco;   //Textura del bloque
-    texturaPuente = texPuente; // Textura del puente
+    texturaBloque = texLoco;
+    texturaPuente = texPuente;
     platform = nullptr;
     lever = nullptr;
 
-    // =======================================================================
-    // ESCENA 1: PUENTE RESORTE (Derecha) + BLOQUE PRISMATICO AJUSTADO (Suelo)
-    // =======================================================================
     if (tipoEscena == 1) {
-        // -------------------------------------------------------------------
-        // PUENTE RESORTE (Intacto, sin modificar ninguna coordenada ni joint)
-        // -------------------------------------------------------------------
         platform = new PhysicsObject(world, 680, 320, 250, 20, b2_dynamicBody, GRAY);
+
+        // Etiquetamos el puente
+        if (platform && platform->body) {
+            platform->body->GetUserData().pointer = reinterpret_cast<uintptr_t>("Puente");
+        }
 
         b2DistanceJointDef djd;
         float freq = 1.8f;
@@ -30,25 +29,21 @@ Mechanism::Mechanism(b2World& world, b2Body* ground, int escena, Texture2D texLo
         b2LinearStiffness(djd.stiffness, djd.damping, freq, damp, ground, platform->body);
         world.CreateJoint(&djd);
 
-        // -------------------------------------------------------------------
-        // EXPERIMENTO PRISMATIC JOINT AL RAS DEL SUELO (Desplazado a la derecha)
-        // -------------------------------------------------------------------
         lever = new PhysicsObject(world, 480, 535, 60, 40, b2_dynamicBody, RED);
 
-        b2PrismaticJointDef pjd;
+        // Etiquetamos la locomotora/bloque móvil
+        if (lever && lever->body) {
+            lever->body->GetUserData().pointer = reinterpret_cast<uintptr_t>("Locomotora");
+        }
 
-        // Eje { 1.0f, 0.0f } -> Restringe el movimiento estrictamente al eje X
+        b2PrismaticJointDef pjd;
         b2Vec2 ejeHorizontal(1.0f, 0.0f);
 
-        // Inicializamos el joint prismático uniendo el suelo fijo (ground) con el bloque rojo
         pjd.Initialize(ground, lever->body, lever->body->GetPosition(), ejeHorizontal);
-
-        // Habilitamos límites de carrera adaptados a su posición central
-        pjd.lowerTranslation = -120.0f; // Límite izquierdo (evita que choque con la catapulta)
-        pjd.upperTranslation = 150.0f;  // Límite derecho (le permite deslizarse libremente hacia el puente)
+        pjd.lowerTranslation = -120.0f;
+        pjd.upperTranslation = 150.0f;
         pjd.enableLimit = true;
 
-        // Creamos el joint en el mundo de Box2D
         world.CreateJoint(&pjd);
     }
 }
@@ -60,28 +55,21 @@ Mechanism::~Mechanism() {
 
 void Mechanism::Draw() {
     if (tipoEscena == 1) {
-        // --- RENDERIZADO DEL PUENTE ---
         if (platform) {
             b2Vec2 pos = platform->body->GetPosition();
             float angle = platform->body->GetAngle() * RAD2DEG;
 
-            // 1. Dibujamos la textura PRIMERO
             DrawTexturePro(texturaPuente,
                 { 0, 0, (float)texturaPuente.width, (float)texturaPuente.height },
                 { pos.x, pos.y, platform->width, platform->height },
                 { platform->width / 2.0f, platform->height / 2.0f },
                 -angle, WHITE);
 
-            // 2. Quitamos platform->Draw() para que el rectángulo gris no tape la imagen
-            // platform->Draw(); 
-
-            // 3. Dibujamos los tirantes y el texto
             DrawLineEx({ 530, 50 }, { pos.x - 125, pos.y }, 2.0f, RAYWHITE);
             DrawLineEx({ 830, 50 }, { pos.x + 125, pos.y }, 2.0f, RAYWHITE);
             DrawText("DistanceJoint (Puente)", (int)pos.x - 60, (int)pos.y - 25, 12, GRAY);
         }
 
-        // --- RENDERIZADO DEL BLOQUE (Locomotora) ---
         if (lever) {
             b2Vec2 pos = lever->body->GetPosition();
             float angle = lever->body->GetAngle() * RAD2DEG;

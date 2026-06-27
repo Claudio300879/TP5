@@ -7,8 +7,8 @@ class PhysicsObject;
 class Mechanism {
 public:
     int tipoEscena;
-    Texture2D texturaBloque; // Variable para la imagen del bloque
-    Texture2D texturaPuente;  //Puente
+    Texture2D texturaBloque;
+    Texture2D texturaPuente;
 
     PhysicsObject* platform;
     PhysicsObject* lever;

@@ -4,7 +4,7 @@
 Bala::Bala(b2World* world, b2Vec2 position, float angleInDegrees, Texture2D textura) {
     width = 30.0f;
     height = 30.0f;
-    texturaBala = textura; // Asignamos la textura recibida
+    texturaBala = textura;
 
     b2BodyDef bodyDef;
     bodyDef.type = b2_dynamicBody;
@@ -13,6 +13,9 @@ Bala::Bala(b2World* world, b2Vec2 position, float angleInDegrees, Texture2D text
     bodyDef.bullet = true;
 
     body = world->CreateBody(&bodyDef);
+
+    // Asignamos la etiqueta (UserData) al cuerpo de la bala
+    body->GetUserData().pointer = reinterpret_cast<uintptr_t>("Bala");
 
     b2PolygonShape shape;
     shape.SetAsBox(width / 2.0f, height / 2.0f);
@@ -35,7 +38,6 @@ void Bala::Draw() {
     b2Vec2 pos = body->GetPosition();
     float angle = body->GetAngle() * RAD2DEG;
 
-    // Dibujamos la textura usando los mismos parámetros físicos
     DrawTexturePro(texturaBala,
         { 0, 0, (float)texturaBala.width, (float)texturaBala.height },
         { pos.x, pos.y, width, height },
